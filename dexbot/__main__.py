@@ -4,6 +4,7 @@ from collections import Counter
 from datetime import datetime,timezone
 from .feed import collect
 from .model import simulate,valid,DAY
+from .analysis import risk,latency
 
 def dump(v):
     return json.dumps(v,sort_keys=True,default=str,allow_nan=False,ensure_ascii=False)
@@ -69,7 +70,8 @@ def report(out,h,cfg,end,final=False):
             label=h[-1].get('opportunities',{}).get(r.get('opportunity'),{}).get('name',r['pool'])
             lines.append(' | '.join([re.sub(r'[^a-zA-Z0-9 ._%-]','',label)[:95]]+
                 [str(round(float(r[i]),3)) if r[i] is not None else 'N/A' for i in ('apr','tvl','liquidity')]))
-    lines+=['','INCENTIVE_PROXY — условный сценарий. Нативные награды, CLMM, vault, стоимость инфраструктуры и стресс потерь — N/A.',
+    lines+=risk(result)
+    lines+=['','INCENTIVE_PROXY — условный сценарий. Нативные награды, CLMM, vault и стоимость инфраструктуры — N/A.',
         'Частоты сравниваются командой compare-cadence. Пропуски не восстановлены. Результат не экстраполируется на год.']
     if not marks:
         lines.append('NAV, IL и результат против HODL — N/A')
@@ -143,11 +145,14 @@ def main():
         a.error('use separate output')
     if cmd=='compare-cadence':
         comparison={}
+        reference=next((x for x in h if valid(x)),None)
+        window=[s for s in h if reference and s['slot']>=reference['slot']]
         for minutes in map(int,opt.intervals.split(',')):
             if minutes<30 or minutes%30:
                 a.error('multiple of 30 required')
-            subset=[s for s in h if (s['slot']-h[0]['slot'])*30%minutes==0]
+            subset=[s for s in window if (s['slot']-reference['slot'])*30%minutes==0]
             comparison[minutes]=report(opt.output_dir/str(minutes),subset,cfg,m['end'])
+            comparison[minutes].update(latency(window,subset))
         write(opt.output_dir/'comparison.json',dump(comparison))
         return
     summary=report(opt.output_dir,h,cfg,m['end'],m.get('final'))
