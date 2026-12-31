@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.env*
+paper-data/
+local-*/
+local-api-*
+local-*.log
+local-stop.txt
+.idea/
+*.pyc
+cadence-report/

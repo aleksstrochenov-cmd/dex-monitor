@@ -1,0 +1,104 @@
+{
+  "experiment": {
+    "id": "base-incentives-14d-v1",
+    "duration_days": 14,
+    "poll_minutes": 30,
+    "time_zone": "UTC",
+    "paper_only": true,
+    "max_gap_minutes": 90,
+    "after_end": "freeze_and_report"
+  },
+  "universe": {
+    "chain_ids": [
+      8453
+    ],
+    "allowed_pair_symbols": [
+      "WETH-USDC",
+      "USDC-USDT",
+      "WETH-cbETH",
+      "WETH-wstETH"
+    ],
+    "allowed_tokens": [],
+    "allowed_deployments": [],
+    "max_pools": 200,
+    "enable_discovery_outside_allowlist": true
+  },
+  "sources": {
+    "merkl": {
+      "enabled": true
+    },
+    "dexscreener": {
+      "enabled": true
+    },
+    "llama_coins": {
+      "enabled": true
+    },
+    "llama_yields": {
+      "enabled": false
+    },
+    "native_dex_rewards": {
+      "enabled": false
+    },
+    "base_rpc": {
+      "enabled": false
+    }
+  },
+  "filters": {
+    "min_tvl_usd": 100000,
+    "watch_tvl_usd": 20000,
+    "min_reward_apr_pct": 20,
+    "min_total_apr_pct": 30,
+    "min_remaining_campaign_days": 7,
+    "min_confirmations": 2,
+    "max_snapshot_age_minutes": 90,
+    "stablecoin_max_deviation_pct": 0.5,
+    "allow_unknown_campaign_rules": false,
+    "require_validated_contracts_for_fill": true
+  },
+  "forecast": {
+    "horizon_hours": 168,
+    "reward_price_haircut_pct": 20,
+    "eligible_tvl_growth_pct": 50,
+    "fee_rate_haircut_pct": 30,
+    "min_extra_profit_usd": 0.5,
+    "min_extra_profit_pct_of_capital": 0.5,
+    "min_net_margin_pct_of_capital": 0.25
+  },
+  "execution_model": {
+    "execution_delay_slots": 1,
+    "min_hold_hours": 24,
+    "max_position_fraction": 0.9,
+    "max_positions_per_portfolio": 1,
+    "gas_reserve_fraction": 0.05,
+    "max_cost_fraction_of_expected_gross": 0.25,
+    "base_gas_usd_per_action_assumption": 0.1,
+    "swap_fee_bps_assumption": 5,
+    "slippage_bps_assumption": 10,
+    "reward_conversion_interval_hours": 24,
+    "allow_clmm_proxy_fills": false,
+    "allow_paper_only_proxy_portfolio": true
+  },
+  "portfolio_scenarios": {
+    "capital_usd": [
+      100,
+      1000
+    ],
+    "initial_allocations": [
+      {
+        "id": "eth_only",
+        "eth_pct": 100,
+        "usdc_pct": 0
+      },
+      {
+        "id": "balanced",
+        "eth_pct": 50,
+        "usdc_pct": 50
+      },
+      {
+        "id": "cash",
+        "eth_pct": 0,
+        "usdc_pct": 100
+      }
+    ]
+  }
+}
