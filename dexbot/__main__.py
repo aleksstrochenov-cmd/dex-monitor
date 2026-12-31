@@ -24,6 +24,29 @@ def stamp(t):
 def read(p):
     return json.loads(p.read_bytes())
 
+def check_config(cfg):
+    exp=cfg['experiment']
+    if (exp['paper_only'] is not True or cfg['universe']['chain_ids']!=[8453]
+        or exp['duration_days']!=14 or exp['poll_minutes']!=30 or exp['time_zone']!='UTC'
+        or not 0<exp['max_gap_minutes']<=90):
+        raise ValueError('unsupported experiment settings')
+    model=cfg['execution_model']
+    if (model['execution_delay_slots']!=1 or model['max_positions_per_portfolio']!=1
+        or model['allow_clmm_proxy_fills'] is not False
+        or not 0<model['max_position_fraction']<=1 or not 0<model['gas_reserve_fraction']<1):
+        raise ValueError('unsafe execution model')
+    if any(not cfg['sources'][k]['enabled'] for k in ('merkl','dexscreener','llama_coins')):
+        raise ValueError('baseline requires all three sources')
+    for k in ('filters','forecast','execution_model'):
+        for field,value in cfg[k].items():
+            if type(value) in (float,int) and not 0<=value<float('inf'):
+                raise ValueError(field)
+    if cfg['filters']['min_confirmations']<2 or cfg['filters']['allow_unknown_campaign_rules'] is not False:
+        raise ValueError('unsafe gates')
+    for alloc in cfg['portfolio_scenarios']['initial_allocations']:
+        if not 0<=alloc['eth_pct']<=100 or alloc['eth_pct']+alloc['usdc_pct']!=100:
+            raise ValueError('allocation')
+
 def report(out,h,cfg,end,final=False):
     out.mkdir(exist_ok=True,parents=True)
     result=simulate(h,cfg,end)
@@ -97,16 +120,14 @@ def main():
     if cmd=='init' and not manifest.exists():
         raw=(opt.config or Path('config.yaml')).read_bytes()
         cfg=json.loads(raw)
-        if cfg['experiment']['paper_only'] is not True or cfg['universe']['chain_ids']!=[8453]:
-            a.error('unsafe config')
+        check_config(cfg)
         write(config,raw)
         write(manifest,dump(dict(schema_version=1,strategy_version='v1',config_hash=sha(raw),files={},end=0)))
     m=read(manifest)
     if sha(config.read_bytes())!=m['config_hash'] or opt.config and opt.config.read_bytes()!=config.read_bytes():
         a.error('config changed')
     cfg=read(config)
-    if cfg['experiment']['paper_only'] is not True:
-        a.error('paper only')
+    check_config(cfg)
     h=[]
     for slot,digest in sorted(m['files'].items(),key=lambda x:int(x[0])):
         raw=(d/'runs'/(str(int(slot))+'.json.gz')).read_bytes()

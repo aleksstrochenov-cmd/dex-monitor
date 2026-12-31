@@ -4,7 +4,8 @@ from unittest.mock import patch
 from decimal import Decimal as D
 from dexbot.feed import ETH,USD,pages,number,get
 from dexbot.model import period,amounts,range_amounts,simulate,DAY
-from dexbot.__main__ import main
+from dexbot.__main__ import main,check_config
+from dexbot.analysis import latency
 
 def sample(t):
     return dict(at=t,errors=[],runtime=1,prices={k:dict(timestamp=t,price=v,confidence=1)
@@ -71,6 +72,29 @@ class Tests(unittest.TestCase):
     def test_host(self):
         with self.assertRaises(ValueError):
             get('https://invalid.example/',0)
+
+    def test_bad_config(self):
+        check_config(self.cfg)
+        self.cfg['execution_model']['max_position_fraction']=1.5
+        with self.assertRaises(ValueError):
+            check_config(self.cfg)
+
+    def test_latency(self):
+        self.h[1]['rows'].append(dict(self.h[1]['rows'][0],id='short'))
+        self.assertEqual(latency(self.h,self.h[2:])['missed'],['short'])
+        self.assertEqual(latency(self.h,self.h[2:])['delay_seconds']['campaign'],3600)
+
+    def test_future(self):
+        self.allow()
+        for s in self.h:
+            s['rows'][0]['updated']=s['at']+1
+        self.assertFalse(self.sim()['orders'])
+
+    def test_gap(self):
+        self.allow()
+        self.h[1]['errors']=['timeout']
+        self.h[2]['rows']=[]
+        self.assertFalse(any(o['status']=='FILLED' for o in self.sim()['orders']))
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
