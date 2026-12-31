@@ -1,5 +1,8 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
+$env:GIT_CONFIG_COUNT = '1'
+$env:GIT_CONFIG_KEY_0 = 'safe.directory'
+$env:GIT_CONFIG_VALUE_0 = $PSScriptRoot.Replace('\','/')
 function Invoke-VerifiedCommand {
     param([string]$Program, [string[]]$Arguments)
     & $Program @Arguments

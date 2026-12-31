@@ -37,6 +37,8 @@ def report(out,h,cfg,end,final=False):
     marks={m['wallet']:m for m in result['marks']}
     ep=result['episodes']
     lag=sorted(r['lateness_s'] for r in h)
+    # Keep the original v1 replay checksum independent of derived stress columns.
+    core=dict(result,marks=[{k:v for k,v in m.items() if k!='open_value'} for m in result['marks']])
     summary=dict(runs=len(h),valid=sum(map(valid,h)),expected=672,
         gaps=sum(max(0,b['slot']-a['slot']-1) for a,b in zip(h,h[1:])),
         p50=lag[len(lag)//2] if lag else None,p95=lag[int(len(lag)*.95)] if lag else None,
@@ -46,7 +48,7 @@ def report(out,h,cfg,end,final=False):
         reasons=Counter(x for r in signals for x in r['reasons']),
         events=Counter(x for r in signals for x in r['events']),
         episodes=len(ep),censored=sum(e['end'] is None for e in ep),episode_gaps=sum(e['gap'] for e in ep),
-        fills=sum(o['status']=='FILLED' for o in result['orders']),digest=sha(dump(result).encode()))
+        fills=sum(o['status']=='FILLED' for o in result['orders']),digest=sha(dump(core).encode()))
     write(out/'summary.json',dump(summary))
     write(out/'observations.jsonl',''.join(dump(dict(at=s['at'],pool=r['pool'],campaign=r['source_id'],
         apr=r['apr'],tvl=r['tvl'],liquidity=r['liquidity'],tokens=r['tokens'],end=r['end']))+'\n'

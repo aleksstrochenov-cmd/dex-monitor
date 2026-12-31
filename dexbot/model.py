@@ -213,6 +213,6 @@ def simulate(history,cfg,end):
             hodl=w['x0']*p+w['y0']*q
             marks.append(dict(at=t,wallet=key,nav=nav if priced else None,hodl=hodl,
                 excess=nav-hodl if priced else None,eth=nav/p if priced else None,
-                matched=matched,cost=w['cost'],converted=w['earned'],mode='indicative' if proxy else 'strict',
+                matched=matched,open_value=val,cost=w['cost'],converted=w['earned'],mode='indicative' if proxy else 'strict',
                 status=('open' if priced else 'open/unpriced') if pos else 'idle'))
     return dict(signals=signals,orders=orders,marks=marks,episodes=episodes)
