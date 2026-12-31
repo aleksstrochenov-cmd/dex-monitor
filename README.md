@@ -19,7 +19,7 @@ python -m dexbot report --output-dir local-report
 
 ## Публикация
 
-publish.ps1 предназначен для владельца monitor. Нужны Git, Python и авторизация GitHub CLI. Скрипт при отсутствии gh вызывает winget. Перед запуском проверить имя аккаунта. Создаёт публичный dex-paper-bot или использует пустой одноимённый репозиторий. Исходный код в main. Actions создаёт независимую историю paper-data при первом запуске. Проверить Actions → DEX paper monitor и ветку paper-data после двух запусков по расписанию. Параметры фиксируются на первом init, формат config.yaml — JSON, совместимый с YAML 1.2.
+Владелец проекта может запустить publish.cmd из Проводника Windows. Скрипт проверяет тесты и отправляет ветку main в https://github.com/aleksstrochenov-cmd/dex-monitor без принудительного обновления. Нужны Git, Python и вход в GitHub через Git Credential Manager. Первый push запускает DEX paper monitor. Actions создаёт независимую историю paper-data. Проверить Actions → DEX paper monitor и ветку paper-data после двух запусков по расписанию. Параметры фиксируются на первом init, формат config.yaml — JSON, совместимый с YAML 1.2.
 
 Для проверки опубликованной истории на другой машине выполнить git fetch origin paper-data и git worktree add --detach local-remote FETCH_HEAD. Затем python -m dexbot replay --offline --data-dir local-remote. Локальная история не отправляется автоматически. После 14 дней отключить расписание в Actions. Время первого снимка с ценами и разрешёнными источниками определяет начало. При сбоях см. reports/summary.json и runs/*.json.gz. Время в снимках дано в секундах Unix UTC, метаданные запуска в ISO 8601. Повторный запуск в слоте использует уже сохранённые данные.
 

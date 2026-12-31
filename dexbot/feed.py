@@ -43,7 +43,7 @@ def get(url, deadline):
         if left <= 0:
             raise TimeoutError
         try:
-            request=Request(url,headers={'User-Agent':'dex-paper-bot/1.0 (+https://github.com/aleksstrochenov-cmd/dex-paper-bot)','Accept':'application/json'})
+            request=Request(url,headers={'User-Agent':'dex-monitor/1.0 (+https://github.com/aleksstrochenov-cmd/dex-monitor)','Accept':'application/json'})
             with build_opener(NoRedirect).open(request, timeout=min(7,left)) as r:
                 return json.loads(r.read(12000000),parse_float=str,parse_constant=str)
         except (URLError,OSError) as exc:
