@@ -1,0 +1,2 @@
+﻿slot,planned_slot_at,triggered_at,trigger_slot,started_at,observed_at,completed_at,committed_at,trigger_type,collector_id,run_id,delay_seconds,source_health,snapshot_count,decision_count,fill_count,status,digest
+999346,1798823220,,999346,1798823617,1798823634,1798823634,,workflow_dispatch,aleksstrochenov-cmd/dex-monitor,53171482048-1,397,"{""aero"": ""OK"", ""beefy"": ""OK"", ""dex"": ""OK"", ""discovery"": ""OK"", ""llama"": ""OK"", ""merkl"": ""OK"", ""vault_rpc"": ""OK""}",218,49,0,COLLECTED,e4cbd84439ee8a2681b807e50445dae1e2006c8745f98dc212554177e25f08c5
