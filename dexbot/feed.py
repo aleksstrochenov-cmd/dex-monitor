@@ -102,26 +102,42 @@ def verified_emission(r,o,cfg):
         r['eligible']=number(o.get('tvl'))
         r['emission']=amount/(D(10)**decimals)/(r['end']-r['start'])
 
-def collect(cfg):
+def collect(cfg, audit=None):
     start=time.monotonic()
     errors, requests, pools, prices, rows = [],[],{}, {},[]
     def fetch(url):
         try:
             v=get(url,start+78)
             requests.append([url.split('?')[0][:65],int(time.time())])
+            if audit is not None and url.startswith(M) and isinstance(v,list):
+                for item in v:
+                    if isinstance(item,dict) and item.get('id'):
+                        audit['received'][url.split('?')[0].split('/')[-1]+':'+str(item['id'])]=requests[-1][1]
             return v
         except Exception as e:
             errors.append(url.split('/')[2]+':'+type(e).__name__+str(getattr(e,'code','')))
     ops={}
     for o in pages(fetch,'opportunities',errors):
         a=address(o.get('identifier'))
+        if audit is not None:
+            category=('WRONG_CHAIN' if str(o.get('chainId'))!='8453' else
+                      'UNSUPPORTED_KIND' if o.get('action')!='POOL' else
+                      'UNRESOLVED_POOL' if not a else 'POOL')
+            audit['counts'][category]+=1
+            if category!='POOL':
+                audit['excluded'].append(dict(id=o['id'],action=o.get('action'),kind=o.get('type'),
+                    identifier=o.get('identifier'),classification=category))
         if str(o.get('chainId'))=='8453' and a and o.get('action')=='POOL':
             ops[o['id']]=o
     tokens={ETH,USD}
+    if audit is not None:
+        tokens.update(cfg['universe']['tokens'].values())
     for c in pages(fetch,'campaigns',errors):
         oid=c.get('opportunityId') or (c.get('opportunity') or {}).get('id')
         o=ops.get(oid)
         if not o or c.get('computeChainId')!=8453:
+            if audit is not None:
+                audit['counts']['WRONG_CHAIN' if c.get('computeChainId')!=8453 else 'NO_LINKED_LP']+=1
             continue
         a=address(o['identifier'])
         reward=address((c.get('rewardToken') or {}).get('address'))
@@ -150,6 +166,8 @@ def collect(cfg):
         data=fetch(S+','.join(addresses[:limit][i:i+20]))
         for p in (data or {}).get('pairs') or []:
             if p.get('chainId')=='base':
+                if audit is not None:
+                    audit['received']['dex:'+str(address(p.get('pairAddress')))]=requests[-1][1]
                 pools[address(p.get('pairAddress')) or 'unknown']=p
     for r in rows:
         p=pools.get(r['address'],{})

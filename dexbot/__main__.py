@@ -185,4 +185,9 @@ def main():
     print(dump(summary))
 
 if __name__=='__main__':
-    main()
+    import sys
+    if sys.argv[1:2] in (['v02'],['reconcile']):
+        from .v02 import cli
+        cli(sys.argv[2:] if sys.argv[1]=='v02' else sys.argv[1:])
+    else:
+        main()

@@ -2,6 +2,8 @@
 __pycache__/
 .env*
 paper-data/
+paper-data-v02/
+*.receipt.json
 local-*/
 local-api-*
 local-*.log

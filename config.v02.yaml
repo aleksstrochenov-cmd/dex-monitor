@@ -1,0 +1,163 @@
+{
+  "experiment": {
+    "id": "base-market-discovery-v02",
+    "duration_days": 14,
+    "poll_minutes": 30,
+    "time_zone": "UTC",
+    "paper_only": true,
+    "max_gap_minutes": 90,
+    "after_end": "freeze_and_report",
+    "slot_anchor_minutes": [
+      7,
+      37
+    ],
+    "grace_minutes": 15
+  },
+  "universe": {
+    "chain_ids": [
+      8453
+    ],
+    "allowed_pair_symbols": [
+      "WETH-USDC",
+      "USDC-USDT",
+      "WETH-cbETH",
+      "WETH-wstETH"
+    ],
+    "allowed_tokens": [],
+    "allowed_deployments": [],
+    "max_pools": 200,
+    "enable_discovery_outside_allowlist": true,
+    "tokens": {
+      "WETH": "0x4200000000000000000000000000000000000006",
+      "USDC": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "USDT": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+      "cbETH": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+      "wstETH": "0xc1cba3fcea344f92d9239c08c0568f6f2f0ee452"
+    },
+    "stablecoins": [
+      "USDC",
+      "USDT"
+    ]
+  },
+  "sources": {
+    "merkl": {
+      "enabled": true
+    },
+    "dexscreener": {
+      "enabled": true
+    },
+    "llama_coins": {
+      "enabled": true
+    },
+    "llama_yields": {
+      "enabled": false
+    },
+    "native_dex_rewards": {
+      "enabled": false
+    },
+    "base_rpc": {
+      "enabled": true
+    },
+    "beefy": {
+      "enabled": true
+    },
+    "dex_discovery": {
+      "enabled": true
+    },
+    "aero": {
+      "enabled": true
+    }
+  },
+  "filters": {
+    "min_reward_apr_pct": 20,
+    "min_remaining_campaign_days": 7,
+    "min_confirmations": 2,
+    "max_snapshot_age_minutes": 90,
+    "stablecoin_max_deviation_pct": 0.5,
+    "allow_unknown_campaign_rules": false,
+    "require_validated_contracts_for_fill": true,
+    "min_compatible_total_apr_pct": 30
+  },
+  "forecast": {
+    "horizon_hours": 168,
+    "reward_price_haircut_pct": 20,
+    "eligible_tvl_growth_pct": 50,
+    "fee_rate_haircut_pct": 30,
+    "min_extra_profit_usd": 0.5,
+    "min_extra_profit_pct_of_capital": 0.5,
+    "min_net_margin_pct_of_capital": 0.25
+  },
+  "execution_model": {
+    "execution_delay_slots": 1,
+    "min_hold_hours": 24,
+    "max_position_fraction": 0.9,
+    "max_positions_per_portfolio": 1,
+    "gas_reserve_fraction": 0.05,
+    "max_cost_fraction_of_expected_gross": 0.25,
+    "base_gas_usd_per_action_assumption": 0.1,
+    "swap_fee_bps_assumption": 5,
+    "slippage_bps_assumption": 10,
+    "reward_conversion_interval_hours": 24,
+    "allow_clmm_proxy_fills": false,
+    "allow_paper_only_proxy_portfolio": true,
+    "entry_actions": [
+      "swap",
+      "deposit"
+    ],
+    "exit_actions": [
+      "withdraw",
+      "claim",
+      "reward_sale",
+      "swap"
+    ],
+    "gas_stress_usd": [
+      0.05,
+      0.25,
+      1
+    ],
+    "min_exit_liquidity_usd": 10000,
+    "proxy_assumes_unknown_freshness": true
+  },
+  "portfolio_scenarios": {
+    "capital_usd": [
+      100,
+      1000
+    ],
+    "initial_allocations": [
+      {
+        "id": "eth_only",
+        "eth_pct": 100,
+        "usdc_pct": 0
+      },
+      {
+        "id": "balanced",
+        "eth_pct": 50,
+        "usdc_pct": 50
+      },
+      {
+        "id": "cash",
+        "eth_pct": 0,
+        "usdc_pct": 100
+      }
+    ]
+  },
+  "modes": {
+    "scanner": true,
+    "indicative_proxy": true,
+    "strict_paper": true
+  },
+  "tvl_scenarios": {
+    "conservative": 100000,
+    "moderate": 50000,
+    "opportunistic": 20000
+  },
+  "freshness_seconds": {
+    "merkl.reward_apr": 5400,
+    "merkl.opportunity_apr": 5400,
+    "merkl.total_tvl_usd": 5400,
+    "dex.liquidity": 5400,
+    "llama.price": 5400,
+    "beefy.share": 5400,
+    "aero.emission": 3600
+  }
+}

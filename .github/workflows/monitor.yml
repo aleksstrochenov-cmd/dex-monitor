@@ -1,7 +1,5 @@
 name: DEX paper monitor
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
@@ -25,30 +23,33 @@ jobs:
       - run: python -m unittest -v
       - name: Restore ledger
         run: |
-          if git ls-remote --exit-code origin refs/heads/paper-data; then
-            git fetch --depth=1 origin paper-data
-            git worktree add --detach paper-data FETCH_HEAD
+          if git ls-remote --exit-code origin refs/heads/paper-data-v02; then
+            git fetch --depth=1 origin paper-data-v02
+            git worktree add --detach paper-data-v02 FETCH_HEAD
           else
             test "$?" -eq 2
-            git worktree add --orphan -b paper-data paper-data
+            git worktree add --orphan -b paper-data-v02 paper-data-v02
           fi
       - name: Observe and verify
         run: |
-          python -m dexbot init --config config.yaml
-          python -m dexbot run --config config.yaml
-          python -m dexbot validate
-          python -m dexbot replay --offline
-          cat paper-data/reports/latest.md >> "$GITHUB_STEP_SUMMARY"
+          python -m dexbot v02 init --config config.v02.yaml
+          python -m dexbot v02 run --config config.v02.yaml
+          cat paper-data-v02.receipt.json >> "$GITHUB_STEP_SUMMARY"
+          if ! grep -q NOOP_DUPLICATE paper-data-v02.receipt.json; then
+            python -m dexbot v02 validate
+            python -m dexbot v02 replay --offline
+            cat paper-data-v02/reports/latest.md >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Commit one batch
-        working-directory: paper-data
+        working-directory: paper-data-v02
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add manifest.json config_snapshot.yaml runs reports
           if ! git diff --cached --quiet; then
             git commit -m "Observation $GITHUB_RUN_ID"
-            git push origin HEAD:refs/heads/paper-data
+            git push origin HEAD:refs/heads/paper-data-v02 || { echo 'STORAGE_ERROR'; exit 1; }
           fi
       - name: Check coverage
         run: |
-          python -c "import json; m=json.load(open('paper-data/manifest.json')); assert m['end'], 'No valid observation yet. Check reports/latest.md.'"
+          python -m dexbot v02 health

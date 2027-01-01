@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   test:
-    if: github.ref != 'refs/heads/paper-data'
+    if: "!startsWith(github.ref, 'refs/heads/paper-data')"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -1,0 +1,146 @@
+[
+  {
+    "snapshot_sha256": "59e79cee08a51911d2c08784b861376627f8a0e35a3adf64206b62be1020471d",
+    "observed_at": 1798715017,
+    "request_times": [
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798715010
+      ],
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798715010
+      ],
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798715011
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798715011
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798715012
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798715012
+      ]
+    ],
+    "opportunity": "6317220998438592094",
+    "campaign": "14773647318993907251",
+    "campaign_apr": "4.117196009699253",
+    "opp_apr": "4.117196009699253",
+    "apr_record_timestamp": 1798675200,
+    "tvl": "55690.948261374644"
+  },
+  {
+    "snapshot_sha256": "5d20a925cce3b3852d4985b89680b982392b526a18106a451737417d200a9e22",
+    "observed_at": 1798734087,
+    "request_times": [
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798734081
+      ],
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798734081
+      ],
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798734081
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798734082
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798734082
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798734082
+      ]
+    ],
+    "opportunity": "6317220998438592094",
+    "campaign": "14773647318993907251",
+    "campaign_apr": "4.0472183349037945",
+    "opp_apr": "4.02679684031084",
+    "apr_record_timestamp": 1798675200,
+    "tvl": "55685.90829394085"
+  },
+  {
+    "snapshot_sha256": "c8cce7587b4666746425eec4ea29eb0e06c2cd0727cd7f4ee8b09f1bfd146449",
+    "observed_at": 1798735545,
+    "request_times": [
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798735537
+      ],
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798735537
+      ],
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798735538
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798735539
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798735540
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798735540
+      ]
+    ],
+    "opportunity": "6317220998438592094",
+    "campaign": "14773647318993907251",
+    "campaign_apr": "4.013509545220401",
+    "opp_apr": "4.013509545220401",
+    "apr_record_timestamp": 1798675200,
+    "tvl": "55404.92778312403"
+  },
+  {
+    "snapshot_sha256": "e83dce8754363ebc48b623ad4a3fdf52dc26cd3cc98eb17ed539471ac2a03480",
+    "observed_at": 1798737341,
+    "request_times": [
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798737335
+      ],
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798737336
+      ],
+      [
+        "https://api.merkl.xyz/v4/opportunities",
+        1798737336
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798737336
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798737336
+      ],
+      [
+        "https://api.merkl.xyz/v4/campaigns",
+        1798737336
+      ]
+    ],
+    "opportunity": "6317220998438592094",
+    "campaign": "14773647318993907251",
+    "campaign_apr": "3.9997409189616455",
+    "opp_apr": "3.9997409189616455",
+    "apr_record_timestamp": 1798675200,
+    "tvl": "55150.20757537181"
+  }
+]
