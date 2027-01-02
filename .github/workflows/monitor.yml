@@ -53,3 +53,45 @@ jobs:
       - name: Check coverage
         run: |
           python -m dexbot v02 health
+  diagnostics:
+    needs: scan
+    if: always() && github.ref == 'refs/heads/main' && !cancelled()
+    timeout-minutes: 6
+    runs-on: ubuntu-latest
+    env:
+      PAPER_ONLY: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore immutable source and independent diagnostic history
+        run: |
+          git fetch --depth=1 origin paper-data-v02
+          git worktree add --detach paper-data-v02 FETCH_HEAD
+          if git ls-remote --exit-code origin refs/heads/paper-data-v03; then
+            git fetch --depth=1 origin paper-data-v03
+            git worktree add --detach paper-data-v03 FETCH_HEAD
+          else
+            test "$?" -eq 2
+            git worktree add --orphan -b paper-data-v03 paper-data-v03
+          fi
+      - name: Recover missing sources and verify offline replay
+        run: |
+          python -m unittest -v monitor03.test_monitor03
+          python -m monitor03 --online
+          cp paper-data-v03/summary.json expected.json
+          python -m monitor03
+          cmp expected.json paper-data-v03/summary.json
+          cat paper-data-v03/latest.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish diagnostic reports
+        working-directory: paper-data-v03
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- '*.csv' latest.md summary.json
+          if test -d evidence; then git add evidence; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Diagnostics $GITHUB_RUN_ID"
+            git push origin HEAD:refs/heads/paper-data-v03
+          fi
